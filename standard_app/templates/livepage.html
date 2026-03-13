@@ -1,0 +1,1525 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Page</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="//cdn.rawgit.com/Mikhus/canvas-gauges/gh-pages/download/2.1.7/all/gauge.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@2.2.1"></script>
+    <script src="{% static 'vendor/sweetalert2/sweetalert2.min.js' %}"></script>
+    <link href="{% static 'vendor/sweetalert2/sweetalert2.min.css' %}" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/demo.css' %}">
+</head>
+
+<body class="demo-page-body">
+
+    <!-- ══════════════════════════════════════════════
+     1. TOP HEADER (Home + Feature Buttons)
+══════════════════════════════════════════════ -->
+    <header class="demo-top-header">
+        <a href="/" class="home-link" id="homeButton">&#8962; Home</a>
+
+        <div class="header-btn-row">
+            <button class="reset-btn" style="display: none;" onclick="reset_all()">Reset</button>
+            <button class="cycle-btn" onclick="cycle_complete()">Cycle Complete</button>
+        </div>
+
+
+    </header>
+
+    <!-- ══════════════════════════════════════════════
+     2. INFO BAR (Logos + Information Grid)
+══════════════════════════════════════════════ -->
+    <section class="demo-info-bar">
+        <div class="logo-section-left">
+            <div class="company-name">
+                <span class="name-en"><img src="{% static 'images/lnt-logo.png' %}" alt="Uniflow Logo"
+                        style="height: 40px;"></span>
+            </div>
+        </div>
+
+        <div class="info-wrapper">
+            <div class="info-grid-container">
+                <!-- Row 1 -->
+                <div class="info-field">
+                    <span class="info-label">Valve Size</span>
+                    <span class="info-value" id="valve_size"></span>
+                </div>
+                <div class="info-field">
+                    <span class="info-label">Valve Class</span>
+                    <span class="info-value" id="valve_class"></span>
+                </div>
+                <div class="info-field">
+                    <span class="info-label">Valve Type</span>
+                    <span class="info-value" id="valve_type"></span>
+                </div>
+                <!-- Row 2 -->
+                <div class="info-field">
+                    <span class="info-label">Shell Material</span>
+                    <span class="info-value" id="shell_material"></span>
+                </div>
+
+                <!-- Row 3 -->
+                <div class="info-field">
+                    <span class="info-label">Test Name</span>
+                    <span class="info-value" id="test_name"></span>
+                </div>
+                <div class="info-field">
+                    <span class="info-label">Tested By</span>
+                    <span class="info-value" id="tested_by"></span>
+                </div>
+                <div class="info-field">
+                    <span class="info-label">Date</span>
+                    <span class="info-value" id="date"></span>
+                </div>
+                <div class="info-field">
+                    <span class="info-label">Machine Mode</span>
+                    <span class="info-value" id="machine_mode"></span>
+                </div>
+
+            </div>
+
+            <div class="values-grid-container">
+                <!-- Moved from Values Bar -->
+                <div class="info-field" style="background-color:#c2c0c0;">
+                    <span class="info-label">Set
+                        Time</span>
+                    <span class="info-value" style="font-size:14px;" id="set_time"></span>
+                </div>
+                <div class="info-field" style="background-color: #c2c0c0;">
+                    <span class="info-label">Actual Time</span>
+                    <span class="info-value" style="font-size:14px;" id="actual_time">0</span>
+                </div>
+                <div class="info-field" style="background-color: #c2c0c0;">
+                    <span class="info-label">Set Pressure</span>
+                    <span class="info-value" style="font-size:14px;" id="set_pressure"></span>
+                </div>
+                <div class="info-field" style="background-color: #c2c0c0;">
+                    <span class="info-label">Pressure Unit</span>
+                    <span class="info-value" style="font-size:14px;" id="pressure_unit"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="logo-section-right">
+            <!-- Using a placeholder for the Teslead Logo as per instructions -->
+            <img src="{% static 'images/TESLEAD LOGO.png' %}" alt="teslead logo"
+                style="height: 50px; width: auto; max-width: 100%; object-fit: contain;">
+            <!-- <div style="font-weight:900; color:#1a237e; font-size:18px; letter-spacing:-1px;">TESLEAD</div> -->
+        </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════
+     4. MAIN PANEL (Gauges + Graphs)
+══════════════════════════════════════════════ -->
+    <main class="demo-main">
+
+        <div class="demo-dashboard-panel">
+            <div class="demo-gauge-row">
+                <!-- Station 1 -->
+                <div class="demo-gauge-card">
+                    <div class="demo-card-header">
+                        <span class="c-title">S1 Actual Pressure</span>
+                        <span class="c-sn" id="SN_1">SN : </span>
+                        <span class="c-status" id="status_1"></span>
+                    </div>
+                    <div class="demo-gauge-wrap">
+                        <canvas id="gaugeCanvas1"></canvas>
+                    </div>
+                    <div class="demo-card-footer">
+                        <div class="f-item">
+                            <span class="f-label" id="pressure-label-s1">Result Pressure</span>
+                            <span class="f-value" id="result_pressure_s1">0.0</span>
+                        </div>
+                        <div class="f-item">
+                            <span class="f-label">Valve Status</span>
+                            <span class="f-value" id="valve_status_s1">N/A</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Station 2 -->
+                <div class="demo-gauge-card">
+                    <div class="demo-card-header">
+                        <span class="c-title">S2 Actual Pressure</span>
+                        <span class="c-sn" id="SN_2">SN : </span>
+                        <span class="c-status" id="status_2"></span>
+                    </div>
+                    <div class="demo-gauge-wrap">
+                        <canvas id="gaugeCanvas2"></canvas>
+                    </div>
+                    <div class="demo-card-footer">
+                        <div class="f-item">
+                            <span class="f-label" id="pressure-label-s2">Result Pressure</span>
+                            <span class="f-value" id="result_pressure_s2">0.0</span>
+                        </div>
+                        <div class="f-item">
+                            <span class="f-label">Valve Status</span>
+                            <span class="f-value" id="valve_status_s2">N/A</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Station 3 -->
+                <div class="demo-gauge-card">
+                    <div class="demo-card-header">
+                        <span class="c-title">S3 Actual Pressure</span>
+                        <span class="c-sn" id="SN_3">SN : </span>
+                        <span class="c-status" id="status_3"></span>
+                    </div>
+                    <div class="demo-gauge-wrap">
+                        <canvas id="gaugeCanvas3"></canvas>
+                    </div>
+                    <div class="demo-card-footer">
+                        <div class="f-item">
+                            <span class="f-label" id="pressure-label-s3">Result Pressure</span>
+                            <span class="f-value" id="result_pressure_s3">0.0</span>
+                        </div>
+                        <div class="f-item">
+                            <span class="f-label">Valve Status</span>
+                            <span class="f-value" id="valve_status_s3">N/A</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Station 4 -->
+                <div class="demo-gauge-card">
+                    <div class="demo-card-header">
+                        <span class="c-title">S4 Actual Pressure</span>
+                        <span class="c-sn" id="SN_4">SN : </span>
+                        <span class="c-status" id="status_4"></span>
+                    </div>
+                    <div class="demo-gauge-wrap">
+                        <canvas id="gaugeCanvas4"></canvas>
+                    </div>
+                    <div class="demo-card-footer">
+                        <div class="f-item">
+                            <span class="f-label" id="pressure-label-s4">Result Pressure</span>
+                            <span class="f-value" id="result_pressure_s4">0.0</span>
+                        </div>
+                        <div class="f-item">
+                            <span class="f-label">Valve Status</span>
+                            <span class="f-value" id="valve_status_s4">N/A</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════════════════════
+         5. GRAPH PANEL
+    ══════════════════════════════════════════════ -->
+        <section class="demo-graph-section">
+            <!-- <div class="section-divider">ACTUAL PRESSURE GRAPH — ALL STATIONS</div> -->
+            <div class="demo-chart-grid">
+                <div class="demo-chart-box">
+                    <div class="chart-title">ACTUAL PRESSURE GRAPH OF STATION - 1</div>
+                    <div class="chart-wrap"><canvas id="myChart1"></canvas></div>
+                </div>
+                <div class="demo-chart-box">
+                    <div class="chart-title">ACTUAL PRESSURE GRAPH OF STATION - 3</div>
+                    <div class="chart-wrap"><canvas id="myChart3"></canvas></div>
+                </div>
+                <div class="demo-chart-box">
+                    <div class="chart-title">ACTUAL PRESSURE GRAPH OF STATION - 2</div>
+                    <div class="chart-wrap"><canvas id="myChart2"></canvas></div>
+                </div>
+
+                <div class="demo-chart-box">
+                    <div class="chart-title">ACTUAL PRESSURE GRAPH OF STATION - 4</div>
+                    <div class="chart-wrap"><canvas id="myChart4"></canvas></div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- <script src="{% static 'scripts/demo.js' %}"></script> -->
+
+    <script>
+        window.gaugeRange = null;
+        window.currentActiveTestId = null;
+
+        // Gauge configuration template
+        function createGaugeConfig(canvasId) {
+            const redColor = "red";
+            const greenColor = "#27ae60";
+            const highlights = [
+                {
+                    from: 0,
+                    to: 20,
+                    color: redColor // First 20% red
+                },
+                {
+                    from: 20,
+                    to: 80,
+                    color: greenColor // Middle 60% green
+                },
+                {
+                    from: 80,
+                    to: 100,
+                    color: redColor // Last 20% red (same as first)
+                }
+            ];
+
+            return {
+                renderTo: canvasId,
+
+                width: (canvasId === 'gaugeCanvas1' || canvasId === 'gaugeCanvas2' || canvasId === 'gaugeCanvas3' || canvasId === 'gaugeCanvas4') ? 200 : 300,
+                height: (canvasId === 'gaugeCanvas1' || canvasId === 'gaugeCanvas2' || canvasId === 'gaugeCanvas3' || canvasId === 'gaugeCanvas4') ? 200 : 300,
+                units: "",
+                title: "Actual",
+                minValue: 0,
+                maxValue: 100,
+                majorTicks: ["0", "10", "20", "30", "40", "50", "60", "70", "80", "90", "100"],
+                minorTicks: 2,
+                strokeTicks: true,
+                highlights: highlights,
+
+                //colorPlate: "#fff",
+                colorPlate: "white",
+                colorMajorTicks: "#333",
+                colorMinorTicks: "#666",
+                colorNeedle: "black",       // Needle color
+                colorNeedleEnd: "#0066cc",    // Same for smooth gradient
+                colorUnits: "black",           // Units text color
+                colorNumbers: "black",
+                borderShadowWidth: 0,
+                //borders: false,
+                borders: true,
+                borderOuterWidth: 4,
+                borderMiddleWidth: 0,
+                borderInnerWidth: 0,
+                borderShadowWidth: 0,
+                colorBorderOuter: "#87ceeb",
+                colorBorderOuterEnd: "#87ceeb",
+                valueBox: true,
+                colorValueBoxRect: "transparent",
+                colorValueBoxRectEnd: "transparent",
+                colorValueBoxBackground: "transparent",
+                valueInt: 1,
+                valueDec: 2,
+                needleType: "arrow",
+                needleWidth: 2,
+                needleCircleSize: 7,
+                needleCircleOuter: true,
+                needleCircleInner: false,
+                animationDuration: 500,
+                animationRule: "linear",
+                value: 0
+            };
+        }
+
+
+        // Initialize all gauges and charts when page loads
+        window.onload = function () {
+            // Initialize gauges array if not already
+            window.pressureGauges = [];
+
+            // Create 2 gauges: Actual Pressure (canvas1) & Set Pressure (canvas2)
+            // Create 3 gauges: Actual Pressure (canvas1), Actual Pressure (canvas2) & Set Pressure (canvasSet)
+            const gaugeIds = ['gaugeCanvas1', 'gaugeCanvas2', 'gaugeCanvas3', 'gaugeCanvas4'];
+            const gaugeTitles = ['Actual Pressure', 'Actual Pressure', 'Actual Pressure', 'Actual Pressure'];
+
+
+            gaugeIds.forEach((id, index) => {
+                const cfg = createGaugeConfig(id);
+
+                cfg.title = gaugeTitles[index];
+                const gauge = new RadialGauge(cfg).draw();
+                window.pressureGauges.push(gauge);
+
+
+            });
+
+            // Start chart updates AFTER gauges are initialized
+            startChartUpdates();
+        };
+
+        // Create individual pressure chart
+
+        // Cache to persist latest PASS/FAIL per station across polls
+        window.lastResultsByStation = {};
+        // When true, do not render results until next OFF event
+        window.hideResultsUntilOff = false;
+
+
+        // Function to generate major ticks
+        function generateMajorTicks(maxValue) {
+            const ticks = [];
+            const interval = maxValue / 10;
+            for (let i = 0; i <= 10; i++) {
+                ticks.push(String(Math.round(i * interval)));
+            }
+            return ticks;
+        }
+        function updateGaugeScale(gaugeIndex, value) {
+            // Safety check: ensure gauge exists before accessing
+            if (!Array.isArray(window.pressureGauges) || !window.pressureGauges[gaugeIndex]) {
+                console.warn(`Gauge ${gaugeIndex} not initialized yet, skipping scale update`);
+                return;
+            }
+
+            const gauge = window.pressureGauges[gaugeIndex];
+            const currentMax = gauge.options.maxValue;
+
+            if (!Number.isFinite(value)) return;
+
+            let targetMax = gaugescale(value);
+
+            const meaningfulChange = !Number.isFinite(currentMax) || Math.abs(targetMax - currentMax) / (currentMax || 1) > 0.05;
+            if (!meaningfulChange) return;
+
+            const redColor = "red";
+            const greenColor = "#27ae60";
+            const highlights = [
+                {
+                    from: 0,
+                    to: targetMax * 0.2,
+                    color: redColor
+                },
+                {
+                    from: targetMax * 0.2,
+                    to: targetMax * 0.8,
+                    color: greenColor
+                },
+                {
+                    from: targetMax * 0.8,
+                    to: targetMax,
+                    color: redColor
+                }
+            ];
+
+            gauge.update({
+                maxValue: targetMax,
+                majorTicks: generateMajorTicks(targetMax),
+                highlights: highlights
+            });
+        }
+
+        // Function to check timer status and draw vertical lines
+        function checkAndDrawVerticalLines(chart, timerStatusData, timeData, chartNumber, testId, pressureData) {
+            if (!timerStatusData || timerStatusData.length === 0) {
+                return;
+            }
+
+            // Initialize tracking for this test if needed
+            if (!testId || !testLinesAdded[testId]) {
+                if (testId) {
+                    testLinesAdded[testId] = {
+                        green1: false, red1: false,
+                        green2: false, red2: false,
+                        green3: false, red3: false,
+                        green4: false, red4: false
+                    };
+                } else {
+                    return; // Don't draw lines if no test ID
+                }
+            }
+
+            const lines = testLinesAdded[testId];
+            const greenKey = 'green' + chartNumber;
+            const redKey = 'red' + chartNumber;
+
+            // Find FIRST occurrence of status = 1 (green line) - only add once per test
+            if (!lines[greenKey]) {
+                const firstOneIndex = timerStatusData.findIndex(status => Number(status) === 1);
+                if (firstOneIndex !== -1) {
+                    console.log(`GREEN LINE for test ${testId}, chart ${chartNumber} at index ${firstOneIndex}, time: ${timeData[firstOneIndex]}`);
+                    addVerticalLine(chart, timeData[firstOneIndex], 'green');
+                    lines[greenKey] = true;
+                    window.isTestRunning = true;
+                    disable_all_buttons();
+                    update_pressure_analysis_table('on', chartNumber, testId, pressureData[firstOneIndex], timeData[firstOneIndex]);
+                }
+            }
+
+            // Find FIRST occurrence of status = 0 AFTER a 1 (red line) - only add once per test
+            if (lines[greenKey] && !lines[redKey]) {
+                const firstOneIndex = timerStatusData.findIndex(status => Number(status) === 1);
+                if (firstOneIndex !== -1) {
+                    const firstZeroAfterOne = timerStatusData.slice(firstOneIndex + 1).findIndex(status => Number(status) === 0);
+                    if (firstZeroAfterOne !== -1) {
+                        const actualIndex = firstOneIndex + 1 + firstZeroAfterOne;
+                        console.log(`RED LINE for test ${testId}, chart ${chartNumber} at index ${actualIndex}, time: ${timeData[actualIndex]}`);
+                        addVerticalLine(chart, timeData[actualIndex], 'red');
+                        lines[redKey] = true;
+                        window.isTestRunning = false;
+                        enable_all_buttons();
+                        update_pressure_analysis_table('off', chartNumber, testId, pressureData[actualIndex], timeData[actualIndex]);
+
+                        let completedTests = JSON.parse(localStorage.getItem('completed_tests') || '[]');
+                        if (!completedTests.includes(testId)) {
+                            completedTests.push(testId);
+                            localStorage.setItem('completed_tests', JSON.stringify(completedTests));
+                        }
+                        document.querySelectorAll(`button[data-test-id='${testId}']`).forEach(btn => {
+                            btn.classList.add("completed-test");
+                            btn.classList.remove("active-test"); // clear orange if it was active
+                        });
+                    }
+                }
+            }
+        }
+
+
+        // update Pressure analysis table after timer on and  timer off //
+
+        function update_pressure_analysis_table(status, chartNumber, testId, pressureData, timeData) {
+            fetch('/api/livepage/update_pressure_analysis/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    testId: testId,
+                    pressure_data: pressureData,
+                    time_data: timeData,
+                    chart: chartNumber,
+                    status: status
+                })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        if (chartNumber === 1 && data.S1_result_status) {
+                            document.getElementById('valve_status_s1').style.color = (data.S1_result_status || "").toLowerCase() === "pass" ? "green" : "red",
+                                document.getElementById('valve_status_s1').innerHTML = data.S1_result_status;
+
+                            document.getElementById('result_pressure_s1').innerHTML = data.S1_result_pressure;
+                            // document.querySelector(`button[data-test-id="${testId}"]`).style.backgroundColor = data.T1_result_status === 'PASS' ? 'green' : 'red';
+
+                        } else if (chartNumber === 2 && data.S2_result_status) {
+                            document.getElementById('valve_status_s2').style.color = (data.S2_result_status || "").toLowerCase() === "pass" ? "green" : "red",
+                                document.getElementById('valve_status_s2').innerHTML = data.S2_result_status;
+                            document.getElementById('result_pressure_s2').innerHTML = data.S2_result_pressure;
+                            // document.querySelector(`button[data-test-id="${testId}"]`).style.backgroundColor = data.T2_result_status === 'PASS' ? 'green' : 'red';
+                        }
+                        else if (chartNumber === 3 && data.S3_result_status) {
+                            document.getElementById('valve_status_s3').style.color = (data.S3_result_status || "").toLowerCase() === "pass" ? "green" : "red",
+                                document.getElementById('valve_status_s3').innerHTML = data.S3_result_status;
+                            document.getElementById('result_pressure_s3').innerHTML = data.S3_result_pressure;
+                            // document.querySelector(`button[data-test-id="${testId}"]`).style.backgroundColor = data.T2_result_status === 'PASS' ? 'green' : 'red';
+                        }
+                        else if (chartNumber === 4 && data.S4_result_status) {
+                            document.getElementById('valve_status_s4').style.color = (data.S4_result_status || "").toLowerCase() === "pass" ? "green" : "red",
+                                document.getElementById('valve_status_s4').innerHTML = data.S4_result_status;
+                            document.getElementById('result_pressure_s4').innerHTML = data.S4_result_pressure;
+                            // document.querySelector(`button[data-test-id="${testId}"]`).style.backgroundColor = data.T2_result_status === 'PASS' ? 'green' : 'red';
+                        }
+
+
+                    }
+                })
+        }
+
+
+        function updateCharts() {
+            fetch('/api/livepage/get_pressure_data/')
+                .then(res => res.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        document.getElementById('actual_time').innerText = data.Actual_time || 0;
+                        // Detect if test ID has changed
+                        if (currentActiveTestId !== data.test_id) {
+                            currentActiveTestId = data.test_id;
+                            clearChartAnnotations();
+                            // Reset tracking for this test so lines can be redrawn based on fetched data
+                            testLinesAdded[data.test_id] = null;
+                        }
+
+                        chart1.data.labels = data.timeData1;
+                        chart1.data.datasets[0].data = data.pressureData1;
+
+                        // Check and draw vertical lines for chart1
+                        checkAndDrawVerticalLines(chart1, data.timerStatus1, data.timeData1, 1, data.test_id, data.pressureData1);
+
+                        chart1.update('none');
+
+                        chart2.data.labels = data.timeData2;
+                        chart2.data.datasets[0].data = data.pressureData2;
+
+                        // Check and draw vertical lines for chart2
+                        checkAndDrawVerticalLines(chart2, data.timerStatus2, data.timeData2, 2, data.test_id, data.pressureData2);
+
+                        chart2.update('none');
+
+                        chart3.data.labels = data.timeData3;
+                        chart3.data.datasets[0].data = data.pressureData3;
+                        checkAndDrawVerticalLines(chart3, data.timerStatus3, data.timeData3, 3, data.test_id, data.pressureData3);
+                        chart3.update('none');
+
+                        chart4.data.labels = data.timeData4;
+                        chart4.data.datasets[0].data = data.pressureData4;
+                        checkAndDrawVerticalLines(chart4, data.timerStatus4, data.timeData4, 4, data.test_id, data.pressureData4);
+                        chart4.update('none');
+
+                        // Update all 4 actual pressure gauges with latest values
+                        if (data.pressureData1.length > 0) {
+                            updateGaugeValue(0, data.pressureData1[data.pressureData1.length - 1]);
+                        }
+                        if (data.pressureData2.length > 0) {
+                            updateGaugeValue(1, data.pressureData2[data.pressureData2.length - 1]);
+                        }
+                        if (data.pressureData3.length > 0) {
+                            updateGaugeValue(2, data.pressureData3[data.pressureData3.length - 1]);
+                        }
+                        if (data.pressureData4.length > 0) {
+                            updateGaugeValue(3, data.pressureData4[data.pressureData4.length - 1]);
+                        }
+
+                        // Update valve status and result pressure for all 4 stations
+                        for (let i = 1; i <= 4; i++) {
+                            const valveStatus = data[`s${i}_valvestatus`];
+                            const statusEl = document.getElementById(`valve_status_s${i}`);
+                            if (statusEl) {
+                                if (valveStatus) {
+                                    statusEl.innerHTML = valveStatus;
+                                    statusEl.style.color = valveStatus.toLowerCase() === 'pass' ? 'green' : 'red';
+                                } else {
+                                    statusEl.innerHTML = 'N/A';
+                                    statusEl.style.color = '';
+                                }
+                            }
+                        }
+                    }
+                })
+                .catch(err => console.error("Error fetching chart data:", err));
+        }
+
+        // Initialize and start updating
+        window.chartUpdateInterval = null;
+        window.pauseChartUpdates = false;
+
+        function startChartUpdates() {
+            if (window.chartUpdateInterval) {
+                clearInterval(window.chartUpdateInterval);
+            }
+            updateCharts();
+            window.chartUpdateInterval = setInterval(() => {
+                if (!window.pauseChartUpdates) {
+                    updateCharts();
+                }
+            }, 1000);
+        }
+
+        // Initialize and start updating
+        window.chartUpdateInterval = null;
+        function addVerticalLine(chart, timeValue, color) {
+            if (!chart.options.plugins) {
+                chart.options.plugins = {};
+            }
+            if (!chart.options.plugins.annotation) {
+                chart.options.plugins.annotation = { annotations: {} };
+            }
+
+            // Create unique ID for this line
+            const lineId = `line_${color}_${timeValue}_${Date.now()}`;
+
+            chart.options.plugins.annotation.annotations[lineId] = {
+                type: 'line',
+                xMin: timeValue,
+                xMax: timeValue,
+                borderColor: color,
+                borderWidth: 2,
+                label: {
+                    display: false
+                }
+            };
+        }
+        // ----------------------------------------
+        var class_name;
+
+        document.addEventListener('DOMContentLoaded', function () {
+            get_active_testbtn();
+            setInterval(get_machinemode, 2000);
+            get_size_class();
+            current_date()
+        });
+
+        function get_machinemode() {
+            fetch('/api/livepage/get_machine_mode/')
+                .then(res => res.json())
+                .then(data => {
+                    // Always update the display (shows 'Unknown' if HMI not connected)
+                    const mode = data.machine_mode || 'Unknown';
+                    document.getElementById('machine_mode').innerHTML = mode;
+
+                    if (data.status === 'success') {
+                        const resetBtn = document.querySelector('.reset-btn');
+                        if (mode == 'Auto') {
+                            disable_all_buttons()
+                            auto_mode()
+                            if (resetBtn) resetBtn.style.display = 'block';
+                        }
+                        else {
+                            if (!window.isTestRunning) {
+                                enable_all_buttons()
+                            }
+
+                            if (resetBtn) resetBtn.style.display = 'none';
+                        }
+                    }
+                })
+                .catch(err => {
+                    document.getElementById('machine_mode').innerHTML = 'Unknown';
+                });
+        }
+
+
+        function auto_mode() {
+            fetch('/api/livepage/get_automode_response/')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'waiting') {
+                        return; // No cycle started yet, this is normal
+                    }
+                    if (data.status !== 'success') {
+                        console.warn('Failed to fetch automode response:', data.error || data.message);
+                        return;
+                    }
+                    const test_type = data.Test_type;
+                    const valve_ser_no = data.valve_ser_no;
+                    Automode_click(test_type, valve_ser_no)
+                })
+        }
+
+        function Automode_click(test_type, valve_ser_no) {
+            get_pressure_dur(test_type, valve_ser_no);
+            let testName = "";
+            const btn = document.querySelector(`button[data-test-id="${test_type}"]`);
+            if (btn) {
+                testName = btn.textContent;
+            }
+            set_activebtn_orange(test_type, testName);
+        }
+
+        function get_active_testbtn() {
+            fetch('/api/livepage/get_active_testbtn/')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status !== 'success') {
+                        console.warn('Failed to fetch active button data');
+                        return;
+                    }
+                    const rightContainer = document.querySelector('.header-btn-row');
+                    const cycleButton = rightContainer.lastElementChild;
+                    const resetButton = rightContainer.firstElementChild;
+                    resetButton.style.display = 'none';
+                    resetButton.style.fontSize = '10px';
+                    resetButton.classList.add('reset-btn');
+                    rightContainer.innerHTML = '';
+
+
+                    const savedTestId = localStorage.getItem('current_test_id');
+
+                    data.test_buttons.forEach(test => {
+                        const button = document.createElement('button');
+                        button.textContent = test.test_btn;
+                        button.style.fontSize = '10px';
+                        button.classList.add('h-btn');
+                        button.setAttribute('data-test-id', test.test_id);
+
+                        let completedTests = JSON.parse(localStorage.getItem('completed_tests') || '[]');
+
+                        // If test is completed, apply completed-test class instead of active-test
+                        if (completedTests.includes(test.test_id)) {
+                            button.classList.add('completed-test');
+                            if (savedTestId && savedTestId == test.test_id) {
+                                const testTitleEl = document.getElementById("test_name");
+                                if (testTitleEl) testTitleEl.innerText = test.test_btn;
+                                get_pressure_dur(test.test_id, test.valve_ser_no);
+                            }
+                        } else if (savedTestId && savedTestId == test.test_id) {
+                            button.classList.add('active-test');
+                            const testTitleEl = document.getElementById("test_name");
+                            if (testTitleEl) {
+                                testTitleEl.innerText = test.test_btn;
+                            }
+                            get_pressure_dur(test.test_id, test.valve_ser_no);
+                        }
+
+                        button.onclick = () => handleTestClickNew(test.test_id, test.test_btn, test.valve_ser_no);
+
+                        rightContainer.appendChild(button);
+
+                    });
+                    rightContainer.appendChild(cycleButton);
+                    rightContainer.appendChild(resetButton);
+
+                    // Call machine mode AFTER buttons are created so .reset-btn exists
+                    get_machinemode();
+                    if (window.isTestRunning) {
+                        disable_all_buttons()
+                    }
+                })
+        }
+
+        let pressure_unit;
+        let valve_ser_no;
+        let valve_class;
+
+        function get_size_class() {
+            fetch('/api/livepage/get_size_class/')
+                .then(response => response.json())
+                .then(data => {
+                    if (!data.data || data.data.length === 0) return;
+
+                    document.getElementById('valve_size').textContent = data.data[0].size_name;
+                    document.getElementById('valve_class').textContent = data.data[0].class_name;
+                    document.getElementById('valve_type').textContent = data.data[0].type_name;
+                    document.getElementById('shell_material').textContent = data.data[0].shell_material_name;
+                    document.getElementById('tested_by').textContent = data.data[0].tested_by;
+                    document.getElementById('pressure_unit').textContent = data.data[0].pressure_unit;
+
+                    pressure_unit = data.data[0].pressure_unit;
+
+                    // ── Dynamically update all chart Y-axis labels ──
+                    [chart1, chart2, chart3, chart4].forEach(c => {
+                        c.options.scales.y.title.text = `Pressure (${pressure_unit})`;
+                        c.update('none');
+                    });
+
+                    // ── Dynamically update all gauge unit + title labels ──
+                    if (window.pressureGauges) {
+                        window.pressureGauges.forEach(gauge => {
+                            gauge.update({ units: pressure_unit });
+                        });
+                    }
+
+                    // ── Dynamically update footer "Result Pressure(…)" labels ──
+                    ['s1', 's2', 's3', 's4'].forEach(s => {
+                        const lbl = document.getElementById('pressure-label-' + s);
+                        if (lbl) lbl.textContent = `Result Pressure (${pressure_unit})`;
+                    });
+
+                    if (window.refreshGauges) window.refreshGauges();
+
+                    // First mark all stations as In-Active
+                    for (let i = 1; i <= 4; i++) {
+                        let status_element = document.getElementById('status_' + i);
+                        if (status_element) {
+                            status_element.textContent = "In-Active";
+                            status_element.style.color = "red";
+                        }
+                    }
+
+                    data.data.forEach(item => {
+                        let stationId = item.id;
+                        let serialNo = item.valve_ser_no;
+
+                        let element = document.getElementById('SN_' + stationId);
+                        if (element) {
+                            element.textContent = "SN : " + serialNo;
+                        }
+                        let status_element = document.getElementById('status_' + stationId);
+                        if (status_element) {
+                            status_element.textContent = "Active";
+                            status_element.style.color = "green";
+                        }
+                    });
+                })
+        }
+
+        let activeTestId = null;
+        let clickCount = 0;
+
+        function handleTestClickNew(testId, testName, valve_ser_no) {
+
+            // If switching to different test
+            if (activeTestId !== testId) {
+                activeTestId = testId;
+                clickCount = 0;  // reset count when switching
+            }
+
+            clickCount++;
+
+            console.log("Active Test:", activeTestId, "Clicks:", clickCount);
+
+            // Second click
+            if (clickCount === 2) {
+                let confirmReset = confirm("Test already running. Do you want to reset?");
+
+                if (confirmReset) {
+                    reset_test(testId, valve_ser_no)
+
+                }
+
+                // After reset popup, set back to 1
+                clickCount = 1;
+            }
+            if (window.resumeCharts) window.resumeCharts();  // re-enable polling for new test
+
+            // Clear valve status and result pressure from previous test
+            for (let i = 1; i <= 4; i++) {
+                const statusEl = document.getElementById(`valve_status_s${i}`);
+                const pressureEl = document.getElementById(`result_pressure_s${i}`);
+                if (statusEl) { statusEl.innerHTML = 'N/A'; statusEl.style.color = ''; }
+                if (pressureEl) { pressureEl.innerHTML = '0.0'; }
+            }
+
+            get_pressure_dur(testId, valve_ser_no);
+            set_activebtn_orange(testId, testName);
+        }
+
+        // Function to update specific gauge value
+        function updateGaugeValue(gaugeIndex, newValue) {
+            // Safety check: ensure gauges are initialized
+            if (!Array.isArray(window.pressureGauges) ||
+                !window.pressureGauges[gaugeIndex] ||
+                window.pressureGauges.length === 0) {
+                console.warn(`Gauge ${gaugeIndex} not initialized yet, skipping update`);
+                return;
+            }
+
+            const g = window.pressureGauges[gaugeIndex];
+            if (!g) return;
+            const v = Number(newValue);
+            if (!Number.isFinite(v)) return;
+
+            updateGaugeScale(gaugeIndex, v);
+
+            g.value = v;
+            g.draw();
+        }
+
+        function get_pressure_dur(testId, valve_ser_no) {
+            fetch(`/api/livepage/get_pressure_duration/${testId}`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": getCookie("csrftoken")
+                },
+                body: JSON.stringify({ serial_numbers: valve_ser_no })
+            })
+                .then(response => response.json())
+                .then(data => {
+
+                    if (data.status !== 'success') {
+                        console.warn('Failed to fetch pressure duration data');
+                        return;
+                    }
+                    const pressure = data.pressure;
+                    const duration = data.duration;
+                    const class_name = data.class_name;
+                    document.getElementById("set_pressure").innerText = pressure;
+                    document.getElementById("set_time").innerText = duration;
+                    start_collecting_pressure();
+                })
+        }
+
+        function start_collecting_pressure() {
+            fetch('/api/livepage/start_test_thread/')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status !== 'success') {
+                        console.warn('Failed to start pressure collection thread');
+                        return;
+                    }
+                    console.log('Pressure collection started');
+                }).catch(err => console.error("Error starting thread:", err));
+        }
+
+        let testLinesAdded = {};  // { test_id: { green1: false, red1: false, green2: false, red2: false } }
+        let currentActiveTestId = null;
+
+        // Function to clear chart annotations when switching tests
+        function clearChartAnnotations() {
+            if (chart1.options.plugins && chart1.options.plugins.annotation) {
+                chart1.options.plugins.annotation.annotations = {};
+                chart1.update();
+            }
+            if (chart2.options.plugins && chart2.options.plugins.annotation) {
+                chart2.options.plugins.annotation.annotations = {};
+                chart2.update();
+            }
+            if (chart3.options.plugins && chart3.options.plugins.annotation) {
+                chart3.options.plugins.annotation.annotations = {};
+                chart3.update();
+            }
+            if (chart4.options.plugins && chart4.options.plugins.annotation) {
+                chart4.options.plugins.annotation.annotations = {};
+                chart4.update();
+            }
+            // Reset line tracking so lines can be redrawn for the next test run
+            testLinesAdded = {};
+            window.isTestRunning = false;
+            console.log('Cleared all chart annotations and line tracking');
+        }
+
+        function set_activebtn_orange(testId, testName) {
+            document.querySelectorAll("button[data-test-id]")
+                .forEach(btn => btn.classList.remove("active-test"));
+
+            const testTitleEl = document.getElementById("test_name");
+            if (testTitleEl) testTitleEl.innerText = testName;
+
+            const clickedButton = document.querySelector(`button[data-test-id="${testId}"]`);
+            if (clickedButton) {
+                let completedTests = JSON.parse(localStorage.getItem('completed_tests') || '[]');
+                if (!completedTests.includes(testId)) {
+                    clickedButton.classList.add("active-test");
+                }
+                localStorage.setItem('current_test_id', testId);
+            }
+        }
+
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== "") {
+                const cookies = document.cookie.split(";");
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + "=")) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        function stop_collecting_pressure() {
+            var cycle_complete = document.getElementsByClassName('demo-page-body')[0];
+
+
+            fetch('/api/livepage/stop_test_thread/')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status !== 'success') {
+                        console.warn('Failed to stop pressure collection thread');
+                        Swal.fire({
+                            title: 'Pressure Not Drained',
+                            text: data.message || 'Please drain the pressure before completing the cycle.',
+                            icon: 'warning',
+                            confirmButtonText: 'OK'
+                        });
+                        return;
+                    }
+                    console.log('Pressure collection stopped');
+                    cycle_complete.style.opacity = '0.5';
+                    // Clear frontend state ONLY after backend DB is successfully truncated!
+                    if (window.clearAllCharts) window.clearAllCharts();  // wipe charts & gauges
+                    clearChartAnnotations();
+                    clear_localstorage();
+                    clickCount = 0;
+
+                    for (let i = 1; i <= 4; i++) {
+                        const statusEl = document.getElementById(`valve_status_s${i}`);
+                        const pressureEl = document.getElementById(`result_pressure_s${i}`);
+                        if (statusEl) { statusEl.innerHTML = 'N/A'; statusEl.style.color = ''; }
+                        if (pressureEl) { pressureEl.innerHTML = '0.0'; }
+                    }
+                }).catch(err => {
+                    cycle_complete.style.opacity = '1';
+                    console.error("Error stopping thread:", err);
+                });
+        }
+
+        function clear_localstorage() {
+            // Identify active stations from the UI before clearing
+            let activeStations = [];
+            for (let i = 1; i <= 4; i++) {
+                const statusEl = document.getElementById('status_' + i);
+                if (statusEl && statusEl.textContent.trim() === 'Active') {
+                    activeStations.push(i);
+                }
+            }
+
+            localStorage.removeItem('current_test_id');
+            localStorage.removeItem('completed_tests');
+            document.querySelectorAll("button[data-test-id]").forEach(btn => {
+                btn.classList.remove("active-test", "completed-test");
+            });
+
+            setTimeout(() => {
+                Swal.fire({
+                    title: 'Cycle Complete',
+                    text: 'Redirecting to Results Page...',
+                    icon: 'success',
+                    showConfirmButton: false,
+                    timer: 2000,
+                    timerProgressBar: true
+                });
+
+                setTimeout(() => {
+                    const stationsParam = activeStations.join(',');
+                    window.location.href = "/cycle_complete/?stations=" + stationsParam;
+                }, 2000);
+
+            }, 1000);
+        }
+
+        function cycle_complete() {
+            // Show loading popup immediately
+            Swal.fire({
+                title: 'Cycle is Completing...',
+                text: 'Please wait. Do not perform any action.',
+                allowOutsideClick: false,
+                allowEscapeKey: false,
+                showConfirmButton: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+
+            stop_collecting_pressure();
+        }
+
+        // Chart 1 Data
+        const timeData1 = [];
+        const pressureData1 = [];
+        const timerstatus1 = [];
+
+        // Chart 2 Data
+        const timeData2 = [];
+        const pressureData2 = [];
+        const timerstatus2 = [];
+
+        // Chart 3 Data
+        const timeData3 = [];
+        const pressureData3 = [];
+        const timerstatus3 = [];
+
+        // Chart 4 Data
+        const timeData4 = [];
+        const pressureData4 = [];
+        const timerstatus4 = [];
+
+        // Chart 1
+        const chart1 = new Chart(document.getElementById('myChart1'), {
+            type: 'line',
+            data: {
+                labels: timeData1,
+                datasets: [{
+                    label: 'Pressure - Test 1',
+                    data: pressureData1,
+                    borderColor: 'white',
+                    fill: false,
+                    tension: 0.3,
+                    // ✅ Remove pointer dots
+                    pointRadius: 0,
+                    pointHoverRadius: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: { ticks: { color: 'white' }, title: { display: true, text: 'Time (sec)', color: 'white' } },
+                    y: { beginAtZero: true, ticks: { color: 'white' }, title: { display: true, text: 'Pressure', color: 'white' } }
+                }
+            }
+        });
+
+
+        // Chart 2
+        const chart2 = new Chart(document.getElementById('myChart2'), {
+            type: 'line',
+            data: {
+                labels: timeData2,
+                datasets: [{
+                    label: 'Pressure - Test 2',
+                    data: pressureData2,
+                    borderColor: 'white',
+                    fill: false,
+                    tension: 0.3,
+                    // ✅ Remove pointer dots
+                    pointRadius: 0,
+                    pointHoverRadius: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: { ticks: { color: 'white' }, title: { display: true, text: 'Time (sec)', color: 'white' } },
+                    y: { beginAtZero: true, ticks: { color: 'white' }, title: { display: true, text: 'Pressure', color: 'white' } }
+                }
+            }
+        });
+
+        // Chart 3
+        const chart3 = new Chart(document.getElementById('myChart3'), {
+            type: 'line',
+            data: {
+                labels: timeData3,
+                datasets: [{
+                    label: 'Pressure - Test 3',
+                    data: pressureData3,
+                    borderColor: 'white',
+                    fill: false,
+                    tension: 0.3,
+                    // ✅ Remove pointer dots
+                    pointRadius: 0,
+                    pointHoverRadius: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: { ticks: { color: 'white' }, title: { display: true, text: 'Time (sec)', color: 'white' } },
+                    y: { beginAtZero: true, ticks: { color: 'white' }, title: { display: true, text: 'Pressure', color: 'white' } }
+                }
+            }
+        });
+
+        // Chart 4
+        const chart4 = new Chart(document.getElementById('myChart4'), {
+            type: 'line',
+            data: {
+                labels: timeData4,
+                datasets: [{
+                    label: 'Pressure - Test 4',
+                    data: pressureData4,
+                    borderColor: 'white',
+                    fill: false,
+                    tension: 0.3,
+                    // ✅ Remove pointer dots
+                    pointRadius: 0,
+                    pointHoverRadius: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: { ticks: { color: 'white' }, title: { display: true, text: 'Time (sec)', color: 'white' } },
+                    y: { beginAtZero: true, ticks: { color: 'white' }, title: { display: true, text: 'Pressure', color: 'white' } }
+                }
+            }
+        });
+
+        function disable_all_buttons() {
+            document.querySelectorAll("button[data-test-id]")
+                .forEach(btn => btn.disabled = true);
+            document.querySelectorAll("button[data-test-id]")
+                .forEach(btn => btn.style.opacity = 0.5);
+
+        }
+
+        function enable_all_buttons() {
+            document.querySelectorAll("button[data-test-id]")
+                .forEach(btn => btn.disabled = false);
+            document.querySelectorAll("button[data-test-id]")
+                .forEach(btn => btn.style.opacity = 1);
+        }
+
+        function reset_test(testId, valve_ser_no) {
+            // Pause chart updates immediately
+            window.pauseChartUpdates = true;
+
+            // Clear frontend immediately
+            testLinesAdded = {};
+            currentActiveTestId = null;
+            window.currentActiveTestId = null;
+            clearChartAnnotations(); // Clear annotations immediately
+
+            // Clear all chart data
+            chart1.data.labels = [];
+            chart1.data.datasets[0].data = [];
+            chart1.update();
+
+            chart2.data.labels = [];
+            chart2.data.datasets[0].data = [];
+            chart2.update();
+
+            chart3.data.labels = [];
+            chart3.data.datasets[0].data = [];
+            chart3.update();
+
+            chart4.data.labels = [];
+            chart4.data.datasets[0].data = [];
+            chart4.update();
+
+            // Reset gauges to 0
+            for (let i = 0; i < 4; i++) {
+                updateGaugeValue(i, 0);
+            }
+
+            // Clear valve status displays and actual time
+            document.getElementById('actual_time').innerText = '0';
+            for (let i = 1; i <= 4; i++) {
+                const statusEl = document.getElementById(`valve_status_s${i}`);
+                const pressureEl = document.getElementById(`result_pressure_s${i}`);
+                if (statusEl) { statusEl.innerHTML = 'N/A'; statusEl.style.color = ''; }
+                if (pressureEl) { pressureEl.innerHTML = '0.0'; }
+            }
+
+            // Now call backend to clear database
+            fetch(`/api/livepage/reset_test/${testId}/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    testId: testId,
+                    valve_ser_no: valve_ser_no
+                })
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status !== 'success') {
+                        console.warn('Failed to reset test');
+                        window.pauseChartUpdates = false; // Resume updates
+                        return;
+                    }
+
+                    let completed = JSON.parse(localStorage.getItem('completed_tests') || '[]');
+                    completed = completed.filter(id => id !== testId);
+                    localStorage.setItem('completed_tests', JSON.stringify(completed));
+                    document.querySelectorAll(`button[data-test-id='${testId}']`).forEach(btn => btn.classList.remove("completed-test"));
+                    document.querySelectorAll(`button[data-test-id='${testId}']`).forEach(btn => btn.classList.add("active-test"));
+                    console.log('Test reset successfully');
+
+                    // Wait a bit for backend to fully clear, then resume updates
+                    setTimeout(() => {
+                        window.pauseChartUpdates = false;
+                    }, 1500);
+
+                }).catch(err => {
+                    console.error("Error resetting test:", err);
+                    window.pauseChartUpdates = false; // Resume updates even on error
+                });
+        }
+
+        // Home button //
+
+
+        const homeButton = document.getElementById('homeButton');
+
+        if (homeButton) {
+            homeButton.onclick = function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+
+                const modeElement = document.getElementById('machine_mode');
+                const currentMode = modeElement ? modeElement.textContent.trim() : '';
+
+                if (currentMode === 'Auto') {
+                    console.log(' Home navigation blocked in Auto mode');
+                    alert('Navigation is disabled in Auto mode. Please switch to Manual mode first.');
+                    return false;
+                }
+
+                console.log('✅ Home button clicked - navigating to dashboard');
+
+                // Clear any ongoing timers
+                if (window.modalTimerId) {
+                    clearTimeout(window.modalTimerId);
+                    window.modalTimerId = null;
+                }
+
+                // Navigate to dashboard
+                window.location.href = '/dashboard';
+                return false;
+            };
+        }
+
+        // Update Home button appearance every 500ms
+        setInterval(updateHomeButtonState, 500);
+
+
+        // Function to update Home button visual state
+        function updateHomeButtonState() {
+            const homeButton = document.getElementById('homeButton');
+            const modeElement = document.getElementById('machine_mode');
+
+            if (!homeButton || !modeElement) return;
+
+            const currentMode = modeElement.textContent.trim();
+
+            if (currentMode === 'Auto') {
+                homeButton.style.opacity = '0.5';
+                homeButton.style.cursor = 'not-allowed';
+                homeButton.title = 'Navigation disabled in Auto mode';
+            } else {
+                homeButton.style.opacity = '1';
+                homeButton.style.cursor = 'pointer';
+                homeButton.title = 'Go to Home';
+            }
+        }
+
+        function reset_all() {
+            // Show confirmation dialog
+            Swal.fire({
+                title: 'Are you sure?',
+                text: 'Do you really want to reset all tests? This action cannot be undone.',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, Reset All',
+                cancelButtonText: 'Cancel',
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#3085d6',
+                reverseButtons: true
+            }).then((result) => {
+                if (!result.isConfirmed) {
+                    return; // User clicked Cancel, stop here
+                }
+
+                // User confirmed, proceed with reset
+                // Pause chart updates immediately
+                window.pauseChartUpdates = true;
+
+                // Clear frontend immediately
+                testLinesAdded = {};
+                currentActiveTestId = null;
+                clearChartAnnotations();
+
+                // Clear all chart data
+                chart1.data.labels = [];
+                chart1.data.datasets[0].data = [];
+                chart1.update();
+
+                chart2.data.labels = [];
+                chart2.data.datasets[0].data = [];
+                chart2.update();
+
+                chart3.data.labels = [];
+                chart3.data.datasets[0].data = [];
+                chart3.update();
+
+                chart4.data.labels = [];
+                chart4.data.datasets[0].data = [];
+                chart4.update();
+
+                // Reset gauges to 0
+                for (let i = 0; i < 4; i++) {
+                    updateGaugeValue(i, 0);
+                }
+
+                // Clear valve status displays
+                for (let i = 1; i <= 4; i++) {
+                    const statusEl = document.getElementById(`valve_status_s${i}`);
+                    const pressureEl = document.getElementById(`result_pressure_s${i}`);
+                    if (statusEl) { statusEl.innerHTML = 'N/A'; statusEl.style.color = ''; }
+                    if (pressureEl) { pressureEl.innerHTML = '0.0'; }
+                }
+
+                // Clear actual time display
+                document.getElementById('actual_time').innerText = '';
+
+                // Stop pressure collection thread first
+                fetch('/api/livepage/stop_pressure_collection_only/')
+                    .then(response => response.json())
+                    .then(data => {
+                        console.log('Pressure collection stopped for reset');
+
+                        // Now call backend to clear database
+                        return fetch(`/api/livepage/reset_all/`);
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.status !== 'success') {
+                            console.warn('Failed to reset test');
+                            Swal.fire({
+                                title: 'Reset Failed',
+                                text: 'Cycle is running. Cannot reset at this time.',
+                                icon: 'error',
+                                confirmButtonText: 'OK'
+                            });
+                            window.pauseChartUpdates = false; // Resume updates
+                            return;
+                        }
+                        console.log('Test reset successfully');
+
+                        // Clear localStorage without triggering cycle complete
+                        localStorage.removeItem('current_test_id');
+                        localStorage.removeItem('completed_tests');
+                        document.querySelectorAll("button[data-test-id]").forEach(btn => {
+                            btn.classList.remove("active-test", "completed-test");
+                        });
+                        clickCount = 0;
+
+                        // Show success message without redirect
+                        Swal.fire({
+                            title: 'Reset Complete',
+                            text: 'All tests have been reset successfully.',
+                            icon: 'success',
+                            showConfirmButton: false,
+                            timer: 2000
+                        });
+
+                        // Wait a bit for backend to fully clear, then resume updates
+                        setTimeout(() => {
+                            window.pauseChartUpdates = false;
+                        }, 500);
+
+                    }).catch(err => {
+                        console.error("Error resetting test:", err);
+                        Swal.fire({
+                            title: 'Error',
+                            text: 'An error occurred while resetting. Please try again.',
+                            icon: 'error',
+                            confirmButtonText: 'OK'
+                        });
+                        window.pauseChartUpdates = false; // Resume updates even on error
+                    });
+            });
+        }
+
+        function gaugescale(actual_pressure = 0) {
+            var gaugeselection = 'ClassRating'
+            let GaugeScale = 1000; // Default fallback
+
+            if (gaugeselection == 'ClassRating') {
+                let valve_class = document.getElementById('valve_class').textContent;
+                let pressure_unit_text = document.getElementById('pressure_unit').textContent.toLowerCase();
+
+                // Determine gauge scale based on pressure unit and class rating
+                if (pressure_unit_text === 'bar' || pressure_unit_text === 'kg/cm2g') {
+                    if (valve_class === '150' || valve_class === '#150') {
+                        GaugeScale = 70;
+                    } else if (valve_class === '300' || valve_class === '#300') {
+                        GaugeScale = 200;
+                    } else if (valve_class === '600' || valve_class === '#600') {
+                        GaugeScale = 280;
+                    } else if (valve_class === '900' || valve_class === '#900') {
+                        GaugeScale = 400;
+                    } else if (valve_class === '1500' || valve_class === '#1500') {
+                        GaugeScale = 700;
+                    }
+                } else if (pressure_unit_text === 'psi') {
+                    if (valve_class === '150' || valve_class === '#150') {
+                        GaugeScale = 100;
+                    } else if (valve_class === '300' || valve_class === '#300') {
+                        GaugeScale = 3000;
+                    } else if (valve_class === '600' || valve_class === '#600') {
+                        GaugeScale = 4000;
+                    } else if (valve_class === '900' || valve_class === '#900') {
+                        GaugeScale = 6000;
+                    } else if (valve_class === '1500' || valve_class === '#1500') {
+                        GaugeScale = 10000;
+                    }
+                }
+            }
+
+            if (gaugeselection == 'Setpressure') {
+                let set_p_value = Number(document.getElementById('set_pressure').textContent) || 0;
+                GaugeScale = set_p_value * 2;
+            }
+
+            if (gaugeselection == 'Actualpressure') {
+                GaugeScale = actual_pressure * 2;
+            }
+
+            return GaugeScale || 100; // Safeguard
+        }
+
+        function current_date() {
+            let date = new Date();
+            let day = date.getDate();
+            let month = date.getMonth() + 1;
+            let year = date.getFullYear();
+            document.getElementById('date').textContent = `${day}-${month}-${year}`;
+        }
+
+    </script>
+</body>
+
+</html>

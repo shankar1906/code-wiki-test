@@ -1,0 +1,609 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valve Station Details - Cycle Complete</title>
+    <link href="{% static 'vendor/google-fonts/inter.css' %}" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'vendor/font-awesome/all-6.5.0.min.css' %}">
+    <link href="{% static 'vendor/bootstrap/bootstrap.min.css' %}" rel="stylesheet">
+    <link href="{% static 'vendor/sweetalert2/sweetalert2.min.css' %}" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-blue: #132039;
+            --header-bg: #f8f9fa;
+            --border-color: #dee2e6;
+            --section-header: #132039;
+            --text-main: #333;
+            --text-muted: #6c757d;
+        }
+
+        body {
+            background-color: #f4f7f6;
+            font-family: 'Inter', sans-serif;
+            color: var(--text-main);
+            margin: 0;
+            padding: 12px; /* Reduced */
+            font-size: 0.82rem; /* Reduced */
+        }
+
+        .page-header {
+            margin-bottom: 15px;
+            padding: 0 10px;
+        }
+
+        .page-header h3 {
+            font-size: 1.15rem; /* Reduced */
+            font-weight: 700;
+        }
+
+        .total-forms-badge {
+            background: #1a1a1a;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .station-container {
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            margin-bottom: 20px; /* Reduced */
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .station-top-header {
+            padding: 8px 15px; /* Reduced */
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #fff;
+            cursor: pointer;
+        }
+
+        .station-info h5 {
+            margin: 0;
+            font-weight: 700;
+            font-size: 0.9rem; /* Reduced */
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .station-num-badge {
+            background: var(--primary-blue);
+            color: white;
+            width: 18px; /* Reduced */
+            height: 18px; /* Reduced */
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.65rem;
+        }
+
+        .station-type-info {
+            font-size: 0.75rem; /* Reduced */
+            color: var(--text-muted);
+            margin-top: 1px;
+        }
+
+        .toggle-btn {
+            background: none;
+            border: none;
+            color: var(--primary-blue);
+            cursor: pointer;
+            padding: 2px;
+            font-size: 0.9rem;
+            transition: transform 0.3s;
+        }
+
+        .station-body {
+            padding: 12px; /* Reduced */
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            max-height: 1200px;
+            overflow: hidden;
+        }
+
+        .station-container.collapsed .station-body {
+            max-height: 0;
+            padding-top: 0;
+            padding-bottom: 0;
+            border-top-color: transparent;
+        }
+
+        .form-section {
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .section-title {
+            background: #132039;
+            color: white;
+            padding: 4px 10px;
+            font-size: 0.7rem; /* Reduced */
+            font-weight: 600;
+            letter-spacing: 0.2px;
+            text-transform: uppercase; /* Professional look */
+        }
+
+        .section-content {
+            padding: 8px;
+            background: #fff;
+            flex-grow: 1;
+        }
+
+        .form-group {
+            margin-bottom: 6px; /* Reduced */
+        }
+
+        .form-group:last-child {
+            margin-bottom: 0;
+        }
+
+        label {
+            display: block;
+            font-size: 0.7rem; /* Reduced */
+            color: var(--text-muted);
+            margin-bottom: 3px;
+            font-weight: 500;
+        }
+
+        .form-control {
+            border: 1px solid var(--border-color);
+            border-radius: 3px;
+            padding: 4px 8px; /* Reduced */
+            font-size: 0.8rem; /* Reduced */
+            width: 100%;
+            background: #fcfcfc;
+        }
+
+        .station-footer {
+            padding: 10px 15px; /* Reduced */
+            border-top: 1px solid var(--border-color);
+            background: #fff;
+            display: flex;
+            justify-content: flex-start;
+        }
+
+        .btn-save-station {
+            background: #132039; /* Specific dark blue requested */
+            color: white; /* White text for contrast */
+            border: 1px solid #132039;
+            padding: 5px 20px;
+            border-radius: 4px;
+            font-weight: 600;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-save-station:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        .global-footer {
+            position: fixed;
+            bottom: 20px;
+            right: 30px;
+            display: flex;
+            gap: 15px;
+            z-index: 1000;
+        }
+
+        .btn-global-save {
+            background: #198754; /* Green background requested */
+            color: white; /* White text requested */
+            border: none;
+            padding: 8px 30px;
+            border-radius: 6px;
+            font-weight: 800;
+            box-shadow: 0 4px 12px rgba(25, 135, 84, 0.2);
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-global-save:hover {
+            background: #157347;
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .station-container.collapsed .station-body {
+            display: none;
+        }
+
+        .btn-global-save:hover {
+            background: #157347;
+            transform: translateY(-1px);
+        }
+
+        /* Specific Grid Spans for Large Sections */
+        .section-actuator, .section-wiring, .section-rpm, .section-open-close, .section-close-open {
+            grid-column: span 1;
+        }
+        
+        /* Layout Tuning based on Reference */
+        .grid-row-1 { grid-row: 1; }
+        .grid-row-2 { grid-row: 2; }
+        .grid-row-3 { grid-row: 3; }
+
+        .form-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .form-row .form-group { flex: 1; margin-bottom: 0; }
+
+        @media screen and (max-width: 1200px) {
+            .station-body {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media screen and (max-width: 768px) {
+            .station-body {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="page-header">
+        <h3>Valve Station Details - Cycle Complete</h3>
+        <div class="mt-2">
+            <span class="total-forms-badge">Total Forms: {{ stations_data|length }}</span>
+        </div>
+    </div>
+
+    <form id="cycleCompleteForm">
+        {% for station in stations_data %}
+        <div class="station-container active-station" id="station-{{ station.id }}">
+            <div class="station-top-header" onclick="toggleStation('{{ station.id }}')">
+                <div class="station-info">
+                    <h5>
+                        <span class="station-num-badge">{{ forloop.counter }}</span>
+                        Station {{ station.id }}
+                    </h5>
+                    <div class="station-type-info">
+                        Type: {{ station.type_name }} + Serial: <strong>{{ station.valve_ser_no }}</strong>
+                    </div>
+                </div>
+                <div>
+                    <button type="button" class="toggle-btn" id="btn-{{ station.id }}">
+                        <i class="fas fa-chevron-up"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="station-body">
+                <!-- Group 1 -->
+                <div class="form-section">
+                    <div class="section-title">Valve Details</div>
+                    <div class="section-content">
+                        <div class="form-group">
+                            <label>Valve Type Name</label>
+                            <input type="text" class="form-control" value="{{ station.type_name }}" readonly>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <div class="section-title">Valve Torque</div>
+                    <div class="section-content">
+                        <div class="form-group">
+                            <label>At Stem(lb-ft)/(Nm) Closing</label>
+                            <input type="text" name="Valve_Torque_1" class="form-control" placeholder="Enter value" value="{{ station.extra_fields.valve_torque_1|default:'' }}">
+                        </div>
+                        <div class="form-group">
+                            <label>At Stem(lb-ft)/(Nm) Break Open</label>
+                            <input type="text" name="Valve_Torque_2" class="form-control" placeholder="Enter value" value="{{ station.extra_fields.valve_torque_2|default:'' }}">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <div class="section-title">Eye Bolt Torque</div>
+                    <div class="section-content">
+                        <div class="form-group">
+                            <label>Eye Bolt Torque (Nm)</label>
+                            <input type="text" name="Eye_Bolt_Torque" class="form-control" placeholder="Enter value" value="{{ station.extra_fields.eye_bolt_torque|default:'' }}">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <div class="section-title">Water Drying Technique</div>
+                    <div class="section-content">
+                        <div class="checkbox-group">
+                            <div class="checkbox-item"><input type="checkbox" name="Water_Drying_Comp_Air" value="True" {% if station.extra_fields.water_drying_comp_air == 'True' %}checked{% endif %}> Comp Air</div>
+                            <div class="checkbox-item"><input type="checkbox" name="Water_Drying_Comp_Hot_Air" value="True" {% if station.extra_fields.water_drying_comp_hot_air == 'True' %}checked{% endif %}> Comp. Hot Air</div>
+                            <div class="checkbox-item"><input type="checkbox" name="Water_Drying_Heating_In_Oven" value="True" {% if station.extra_fields.water_drying_heating_in_oven == 'True' %}checked{% endif %}> Heating In Oven</div>
+                            <div class="checkbox-item"><input type="checkbox" name="Water_Drying_Vacuum" value="True" {% if station.extra_fields.water_drying_vacuum == 'True' %}checked{% endif %}> Vacuum</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <div class="section-title">Result of Drying</div>
+                    <div class="section-content">
+                        <input type="text" name="Result_of_Drying" class="form-control" style="height: 100px;" value="{{ station.extra_fields.result_of_drying|default:'' }}">
+                    </div>
+                </div>
+
+                <!-- Group 2 -->
+                <div class="form-section">
+                    <div class="section-title">Water Travel Before Initial Testing</div>
+                    <div class="section-content">
+                        <input type="text" name="Water_Travel_Initial_Testing" class="form-control" value="{{ station.extra_fields.water_travel_initial_testing|default:'' }}">
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <div class="section-title">Testing Water Temp</div>
+                    <div class="section-content">
+                        <input type="text" name="Testing_Water_Temp" class="form-control" value="{{ station.extra_fields.testing_water_temp|default:'' }}">
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <div class="section-title">Actuator SR No</div>
+                    <div class="section-content">
+                        <input type="text" name="Actuator_SR_No" class="form-control" value="{{ station.extra_fields.actuator_sr_no|default:'' }}">
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <div class="section-title">Torque Setting</div>
+                    <div class="section-content">
+                        <input type="text" name="Torque_Setting" class="form-control" value="{{ station.extra_fields.torque_setting|default:'' }}">
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <div class="section-title">Actuator Details</div>
+                    <div class="section-content">
+                        <div class="form-row">
+                            <div class="form-group"><label>Main</label><input type="text" name="Actuator_Details_Main" class="form-control" value="{{ station.extra_fields.actuator_details_main|default:'' }}"></div>
+                            <div class="form-group"><label>By Pass 1</label><input type="text" name="Actuator_Details_Bypass_1" class="form-control" value="{{ station.extra_fields.actuator_details_bypass_1|default:'' }}"></div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group"><label>By Pass 2</label><input type="text" name="Actuator_Details_Bypass_2" class="form-control" value="{{ station.extra_fields.actuator_details_bypass_2|default:'' }}"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Group 3 -->
+                <div class="form-section">
+                    <div class="section-title">Wiring Diagram</div>
+                    <div class="section-content">
+                        <div class="form-row">
+                            <div class="form-group"><label>Main</label><input type="text" name="Wiring_Diagram_Main" class="form-control" value="{{ station.extra_fields.wiring_diagram_main|default:'' }}"></div>
+                            <div class="form-group"><label>By Pass 1</label><input type="text" name="Wiring_Diagram_Bypass_1" class="form-control" value="{{ station.extra_fields.wiring_diagram_bypass_1|default:'' }}"></div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group"><label>By Pass 2</label><input type="text" name="Wiring_Diagram_Bypass_2" class="form-control" value="{{ station.extra_fields.wiring_diagram_bypass_2|default:'' }}"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <div class="section-title">RPM Value</div>
+                    <div class="section-content">
+                        <div class="form-row">
+                            <div class="form-group"><label>Main</label><input type="text" name="RPM_Value_Main" class="form-control" value="{{ station.extra_fields.rpm_value_main|default:'' }}"></div>
+                            <div class="form-group"><label>By Pass 1</label><input type="text" name="RPM_Value__Bypass_1" class="form-control" value="{{ station.extra_fields.rpm_value__bypass_1|default:'' }}"></div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group"><label>By Pass 2</label><input type="text" name="RPM_Value__Bypass_2" class="form-control" value="{{ station.extra_fields.rpm_value__bypass_2|default:'' }}"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <div class="section-title">Open Time (Open &rarr; Close)</div>
+                    <div class="section-content">
+                        <div class="form-row">
+                            <div class="form-group"><label>Main</label><input type="text" name="Open_time_O_to_C_Main" class="form-control" value="{{ station.extra_fields.open_time_o_to_c_main|default:'' }}"></div>
+                            <div class="form-group"><label>By Pass 1</label><input type="text" name="Open_time_O_to_C_Bypass_1" class="form-control" value="{{ station.extra_fields.open_time_o_to_c_bypass_1|default:'' }}"></div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group"><label>By Pass 2</label><input type="text" name="Open_time_O_to_C_Bypass_2" class="form-control" value="{{ station.extra_fields.open_time_o_to_c_bypass_2|default:'' }}"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <div class="section-title">Open Time (Close &rarr; Open)</div>
+                    <div class="section-content">
+                        <div class="form-row">
+                            <div class="form-group"><label>Main</label><input type="text" name="Open_time_C_to_O_Main" class="form-control" value="{{ station.extra_fields.open_time_c_to_o_main|default:'' }}"></div>
+                            <div class="form-group"><label>By Pass 1</label><input type="text" name="Open_time_C_to_O_Bypass_1" class="form-control" value="{{ station.extra_fields.open_time_c_to_o_bypass_1|default:'' }}"></div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group"><label>By Pass 2</label><input type="text" name="Open_time_C_to_O_Bypass_2" class="form-control" value="{{ station.extra_fields.open_time_c_to_o_bypass_2|default:'' }}"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <div class="section-title">Remarks</div>
+                    <div class="section-content">
+                        <div class="form-group">
+                            <label>Additional Notes</label>
+                            <textarea name="Remarks" class="form-control" style="height: 60px;">{{ station.extra_fields.remarks|default:'' }}</textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="station-footer">
+                <button type="button" class="btn-save-station" onclick="saveStation('{{ station.id }}')">Save</button>
+            </div>
+        </div>
+        {% endfor %}
+
+        <div class="global-footer">
+            <button type="button" class="btn-global-save" onclick="saveAllAndRedirect()">Save</button>
+        </div>
+    </form>
+
+    <script src="{% static 'vendor/sweetalert2/sweetalert2.min.js' %}"></script>
+    <script>
+        function toggleStation(sid) {
+            const container = document.getElementById('station-' + sid);
+            const btnIcon = document.querySelector('#btn-' + sid + ' i');
+            
+            container.classList.toggle('collapsed');
+            
+            if (container.classList.contains('collapsed')) {
+                btnIcon.classList.remove('fa-chevron-up');
+                btnIcon.classList.add('fa-chevron-down');
+            } else {
+                btnIcon.classList.remove('fa-chevron-down');
+                btnIcon.classList.add('fa-chevron-up');
+            }
+        }
+
+        function saveStation(sid) {
+            const container = document.getElementById('station-' + sid);
+            const extra_fields = {};
+            
+            // Collect defined inputs and textareas by their 'name' attribute
+            const inputs = container.querySelectorAll('input[name], textarea[name]');
+            inputs.forEach(input => {
+                if (input.type === 'checkbox') {
+                    if (input.checked) {
+                        extra_fields[input.name] = "True";
+                    } else {
+                        extra_fields[input.name] = "False"; 
+                    }
+                } else {
+                    if (input.value.trim() !== "") {
+                        extra_fields[input.name] = input.value.trim();
+                    } else {
+                        extra_fields[input.name] = "";
+                    }
+                }
+            });
+
+            fetch('/api/cycle_complete/save_station/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    station_id: sid,
+                    extra_fields: extra_fields
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    Swal.fire({
+                        title: 'Success!',
+                        text: 'Station ' + sid + ' details saved successfully.',
+                        icon: 'success',
+                        timer: 1500,
+                        showConfirmButton: false
+                    });
+                } else {
+                    Swal.fire('Error', data.message, 'error');
+                }
+            })
+            .catch(err => Swal.fire('Error', err.message, 'error'));
+        }
+
+        function saveAllAndRedirect() {
+            const saveAllBtn = document.querySelector('.btn-global-save');
+            saveAllBtn.disabled = true;
+            Swal.fire({
+                title: 'Finalizing Cycle...',
+                text: 'Please wait. Do not perform any action.',
+                allowOutsideClick: false,
+                allowEscapeKey: false,
+                showConfirmButton: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+            
+            fetch('/api/cycle_complete/global_save/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    // Trigger downloads if available
+                    /* if (data.excel_urls && data.excel_urls.length > 0) {
+                        data.excel_urls.forEach((url, index) => {
+                            setTimeout(() => {
+                                const link = document.createElement('a');
+                                link.href = url;
+                                link.setAttribute('download', '');
+                                link.target = '_blank';
+                                document.body.appendChild(link);
+                                link.click();
+                                document.body.removeChild(link);
+                            }, index * 600); // 600ms stagger to prevent browser blocking
+                        });
+                    } */
+
+                    // Clear local storage for all 4 stations
+                    for (let i = 1; i <= 4; i++) {
+                        localStorage.removeItem(`station${i}_form`);
+                        localStorage.removeItem(`station${i}_pressure_data`);
+                        localStorage.removeItem(`station${i}_saved`);
+                        localStorage.removeItem(`station${i}_fields_disabled`);
+                        localStorage.removeItem(`loadbutton_status${i}`);
+                        localStorage.removeItem(`disabled_btn${i === 1 ? '' : i}`);
+                        localStorage.removeItem(`disabled_testid${i === 1 ? '' : i}`);
+                    }
+                    localStorage.removeItem('temp_testing_data');
+                    localStorage.removeItem('shared_testing_params');
+                    localStorage.removeItem('loaded_station');
+                    localStorage.removeItem('load_buttons_disabled');
+                    localStorage.removeItem('all_load_buttons_disabled');
+                    localStorage.removeItem('pressure_unit_master');
+                    localStorage.removeItem('sync_primary_station');
+
+                    Swal.fire({
+                        title: 'Saved successfully',
+                        icon: 'success',
+                        confirmButtonColor: '#198754',
+                        confirmButtonText: 'OK'
+                    }).then((result) => {
+                        window.location.href = '/dashboard/';
+                    });
+                } else {
+                    saveAllBtn.disabled = false;
+                    Swal.fire('Error', data.message, 'error');
+                }
+            })
+            .catch(err => {
+                saveAllBtn.disabled = false;
+                Swal.fire('Error', err.message, 'error');
+            });
+        }
+    </script>
+</body>
+</html>

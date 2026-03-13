@@ -1,0 +1,209 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Valve Test Report - {{ test_type }}</title>
+  <style>
+    @page {
+      size: A4 landscape;
+      margin: 0.8cm;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      font-size: 13px;
+      margin: 0;
+      padding: 0;
+      line-height: 1.3;
+    }
+
+    .header-table {
+      border-collapse: collapse;
+      width: 100%;
+      margin-bottom: 10px;
+      border: 2px double #030303;
+    }
+
+    .header-table td {
+      border: 1px solid #0d0d0d;
+      padding: 8px 12px;
+      vertical-align: middle;
+    }
+
+    .logo-cell {
+      text-align: center;
+      width: 150px;
+      padding: 10px;
+    }
+
+    .logo-cell img {
+      height: 60px;
+      display: block;
+      margin: auto;
+      width: 350px;
+    }
+
+    .test-info {
+      margin-bottom: 10px;
+    }
+
+    .test-info-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .test-info-item {
+      flex: 1;
+      margin-right: 20px;
+    }
+
+    .test-info-item:last-child {
+      margin-right: 0;
+    }
+
+    .test-info-label {
+      font-weight: bold;
+      color: #060606;
+    }
+
+    .test-info-value {
+      margin-left: 5px;
+    }
+
+    .status-pass {
+      color: green;
+      font-weight: bold;
+    }
+
+    .status-fail {
+      color: red;
+      font-weight: bold;
+    }
+
+    .chart-container {
+      text-align: center;
+      margin-top: 10px;
+      border: 2px solid #e4e5e7;
+      padding: 8px;
+      border-radius: 6px;
+      page-break-inside: avoid;
+      background-color: #f0f0f3;
+      box-shadow: 0 2px 4px #0a033a;
+    }
+
+    .chart-image {
+      max-width: 100%;
+      max-height: 420px;
+      width: 100%;
+      height: auto;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .page-footer {
+      text-align: center;
+      font-size: 11px;
+      font-weight: bold;
+      margin-top: 10px;
+      color: #1b1b1b;
+    }
+
+
+    .company-info {
+      text-align: center;
+      margin-bottom: 15px;
+      font-size: 12px;
+      color: #666;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Header Table -->
+  <table class="header-table">
+    <tr>
+      <td rowspan="4" class="logo-cell">
+        <img src="{{ logo_path }}" alt="L & T Logo">
+      </td>
+      <td><strong>Valve Type</strong></td>
+      <td>{{ valve_name }}</td>
+      <td><strong>Date</strong></td>
+      <td>{{ test_date|date:"d-m-Y" }}</td>
+    </tr>
+    <tr>
+      <td><strong>Valve Size & Class</strong></td>
+      <td>{{ valve_size }} & {{ valve_class }}</td>
+      <td><strong>Tested By</strong></td>
+      <td>{{ tested_by }}</td>
+    </tr>
+    <tr>
+      <td><strong>Shell Material</strong></td>
+      <td>{{ material }}</td>
+      <td><strong>Body Ht No / MPI No</strong></td>
+      <td>{{ body_heat_no }} / {{ body_mpi_no }}</td>
+    </tr>
+    <tr>
+      <td><strong>Serial No</strong></td>
+      <td>{{ serial_no }}</td>
+      <td><strong>Bonnet Ht No / MPI No</strong></td>
+      <td>{{ bonnet_heat_no }} / {{ bonnet_mpi_no }}</td>
+    </tr>
+  </table>
+
+  <!-- Test Parameters -->
+  <div class="test-info">
+    <div class="test-info-row">
+      <div class="test-info-item">
+        <span class="test-info-label">Test Type :</span>
+        <span class="test-info-value">{{ test_type }}</span>
+      </div>
+      <div class="test-info-item">
+        <span class="test-info-label">Set Pressure:</span>
+        <span class="test-info-value">{{ set_pressure }} {{ pressure_unit }}</span>
+      </div>
+      <div class="test-info-item">
+        <span class="test-info-label">Set Time:</span>
+        <span class="test-info-value">{{ duration }} SEC</span>
+      </div>
+      <div class="test-info-item">
+        <span class="test-info-label">Result Pressure:</span>
+        <span class="test-info-value">{{ end_pressure }} {{ pressure_unit }}</span>
+      </div>
+    </div>
+    <div class="test-info-row">
+      <div class="test-info-item">
+        <span class="test-info-label">Valve Status :</span>
+        <span
+          class="test-info-value {% if valve_status == 'PASS' or valve_status == 'No leak observed' %}status-pass{% else %}status-fail{% endif %}">
+          {{ valve_status }}
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chart Container -->
+  <br>
+  <div class="chart-container">
+    <!-- <div style="font-size: 14px; font-weight: bold; color: #333; margin-bottom: 8px;">
+      Test Name: <span style="color: #007d99;">{{ test_type }}</span> &nbsp;|&nbsp; Serial No: <span
+        style="color: #007d99;">{{ serial_no }}</span>
+    </div> -->
+    {% if chart_image_url %}
+    <img src="{{ chart_image_url }}" alt="Pressure Test Chart" class="chart-image">
+    {% else %}
+    <p style="color: #999; font-style: italic;">No chart image available for this test</p>
+    {% endif %}
+  </div>
+
+  <!-- Page Footer -->
+  <div class="page-footer">
+    Page {{ page_number }} of {{ total_pages }}
+  </div>
+</body>
+
+</html>
